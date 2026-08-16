@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FlowersOnline</title>
+    <meta name="description" content="FlowersOnline – Singapore's trusted online flower & gift shop. Same-day delivery of fresh flowers, cakes, hampers and gifts." />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Top utility bar -->
+    <div class="top-bar">
+        <div class="container top-bar-inner">
+            <div class="top-bar-left">🚚 Free delivery on orders above S$80 · Same-day delivery available</div>
+            <div class="top-bar-right">
+                <span>📞 Call Us +65 6653 1219</span>
+                <span class="divider">|</span>
+                <span>SGD ▾</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" asp-page="/Index">
+                <span class="brand-mark">🌸</span>
+                <span class="brand-name">Flowers<span>Online</span></span>
+            </a>
+
+            <form class="header-search" asp-page="/Products/Index" method="get">
+                <input type="text" name="search" placeholder="Search flowers, cakes, gifts etc." value="@Context.Request.Query["search"]" />
+                <button type="submit" aria-label="Search">🔍</button>
+            </form>
+
+            <div class="header-actions">
+                <a class="header-action" asp-page="/Products/Index" asp-route-occasion="birthday">
+                    <span class="header-action-icon">🎁</span>
+                    <span class="header-action-label">Occasions</span>
+                </a>
+                <a class="header-action" href="/swagger" target="_blank" title="Developer API">
+                    <span class="header-action-icon">🧑‍💻</span>
+                    <span class="header-action-label">API</span>
+                </a>
+                @await Component.InvokeAsync("CartSummary")
+                <a class="header-action" asp-page="/Index">
+                    <span class="header-action-icon">👤</span>
+                    <span class="header-action-label">Account</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    @await Component.InvokeAsync("CategoryNav")
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-col footer-brand">
+                <div class="brand">
+                    <span class="brand-mark">🌸</span>
+                    <span class="brand-name">Flowers<span>Online</span></span>
+                </div>
+                <p>Singapore's trusted online flower &amp; gift shop. Fresh flowers, cakes, hampers and gifts delivered with love.</p>
+                <p class="footer-contact">📞 +65 6653 1219<br />✉️ hello@flowersonline.sg</p>
+            </div>
+            <div class="footer-col">
+                <h5>Shop</h5>
+                <a asp-page="/Products/Index" asp-route-category="birthday">Birthday</a>
+                <a asp-page="/Products/Index" asp-route-category="flowers">Flowers</a>
+                <a asp-page="/Products/Index" asp-route-category="cakes">Cakes</a>
+                <a asp-page="/Products/Index" asp-route-category="hampers">Hampers</a>
+                <a asp-page="/Products/Index" asp-route-category="plants">Plants</a>
+            </div>
+            <div class="footer-col">
+                <h5>Occasions</h5>
+                <a asp-page="/Products/Index" asp-route-occasion="anniversary">Anniversary</a>
+                <a asp-page="/Products/Index" asp-route-occasion="love-romance">Love &amp; Romance</a>
+                <a asp-page="/Products/Index" asp-route-occasion="get-well-soon">Get Well Soon</a>
+                <a asp-page="/Products/Index" asp-route-occasion="congratulations">Congratulations</a>
+                <a asp-page="/Products/Index" asp-route-occasion="condolence">Condolence</a>
+            </div>
+            <div class="footer-col">
+                <h5>Help</h5>
+                <a asp-page="/Privacy">Privacy Policy</a>
+                <a href="/swagger" target="_blank">Developer API</a>
+                <a asp-page="/Index">Delivery Information</a>
+                <a asp-page="/Index">Contact Us</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                &copy; @DateTime.Now.Year FlowersOnline. Built with ASP.NET Core. Demo storefront – not a real shop.
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

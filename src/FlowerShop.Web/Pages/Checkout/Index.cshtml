@@ -1,0 +1,97 @@
+@page
+@model FlowerShop.Web.Pages.Checkout.IndexModel
+@{
+    ViewData["Title"] = "Checkout";
+    var cart = Model.Cart;
+}
+
+<div class="container">
+    <nav class="breadcrumb-nav">
+        <a asp-page="/Index">Home</a> <span>›</span>
+        <a asp-page="/Cart/Index">Cart</a> <span>›</span> <span>Checkout</span>
+    </nav>
+    <h1 class="page-title">Checkout</h1>
+</div>
+
+<form method="post" class="container checkout-layout">
+    <div class="checkout-form">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <fieldset class="form-card">
+            <legend>Delivery details</legend>
+            <div class="form-row">
+                <label asp-for="Input.RecipientName"></label>
+                <input asp-for="Input.RecipientName" class="form-control" placeholder="Who is this for?" />
+                <span asp-validation-for="Input.RecipientName" class="field-error"></span>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.DeliveryAddress"></label>
+                <textarea asp-for="Input.DeliveryAddress" class="form-control" rows="3" placeholder="Full delivery address incl. postal code"></textarea>
+                <span asp-validation-for="Input.DeliveryAddress" class="field-error"></span>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-row">
+                    <label asp-for="Input.RecipientPhone"></label>
+                    <input asp-for="Input.RecipientPhone" class="form-control" placeholder="+65 ..." />
+                    <span asp-validation-for="Input.RecipientPhone" class="field-error"></span>
+                </div>
+                <div class="form-row">
+                    <label asp-for="Input.DeliveryDate"></label>
+                    <input asp-for="Input.DeliveryDate" type="date" class="form-control" />
+                    <span asp-validation-for="Input.DeliveryDate" class="field-error"></span>
+                </div>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.GiftMessage"></label>
+                <textarea asp-for="Input.GiftMessage" class="form-control" rows="2" placeholder="Add a personal message (optional)"></textarea>
+            </div>
+        </fieldset>
+
+        <fieldset class="form-card">
+            <legend>Your details</legend>
+            <div class="form-grid-2">
+                <div class="form-row">
+                    <label asp-for="Input.CustomerName"></label>
+                    <input asp-for="Input.CustomerName" class="form-control" />
+                    <span asp-validation-for="Input.CustomerName" class="field-error"></span>
+                </div>
+                <div class="form-row">
+                    <label asp-for="Input.CustomerPhone"></label>
+                    <input asp-for="Input.CustomerPhone" class="form-control" />
+                    <span asp-validation-for="Input.CustomerPhone" class="field-error"></span>
+                </div>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.CustomerEmail"></label>
+                <input asp-for="Input.CustomerEmail" class="form-control" />
+                <span asp-validation-for="Input.CustomerEmail" class="field-error"></span>
+            </div>
+        </fieldset>
+    </div>
+
+    <aside class="cart-summary">
+        <h3>Order Summary</h3>
+        <div class="checkout-items">
+            @foreach (var item in cart.Items)
+            {
+                <div class="checkout-item">
+                    <img src="@item.ImageUrl" alt="@item.Name" />
+                    <div>
+                        <span class="ci-name">@item.Name</span>
+                        <span class="ci-qty">Qty @item.Quantity</span>
+                    </div>
+                    <span class="ci-total">S$ @item.LineTotal.ToString("0.00")</span>
+                </div>
+            }
+        </div>
+        <div class="summary-row"><span>Subtotal</span><span>S$ @cart.Subtotal.ToString("0.00")</span></div>
+        <div class="summary-row"><span>Delivery</span><span>@(cart.DeliveryFee == 0 ? "FREE" : $"S$ {cart.DeliveryFee:0.00}")</span></div>
+        <div class="summary-row summary-total"><span>Total</span><span>S$ @cart.Total.ToString("0.00")</span></div>
+        <button type="submit" class="btn-primary btn-block btn-lg">Place Order</button>
+        <p class="summary-hint">This is a demo — no payment is taken.</p>
+    </aside>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

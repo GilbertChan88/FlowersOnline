@@ -1,0 +1,68 @@
+@page
+@model FlowerShop.Web.Pages.Cart.IndexModel
+@{
+    ViewData["Title"] = "Your Cart";
+    var cart = Model.Cart;
+}
+
+<div class="container">
+    <nav class="breadcrumb-nav">
+        <a asp-page="/Index">Home</a> <span>›</span> <span>Shopping Cart</span>
+    </nav>
+    <h1 class="page-title">Your Shopping Cart</h1>
+</div>
+
+@if (cart.Items.Count == 0)
+{
+    <div class="container empty-state">
+        <p>🛒 Your cart is empty.</p>
+        <a class="btn-primary" asp-page="/Products/Index">Start shopping</a>
+    </div>
+}
+else
+{
+    <div class="container cart-layout">
+        <div class="cart-items">
+            @foreach (var item in cart.Items)
+            {
+                <div class="cart-item">
+                    <a asp-page="/Products/Details" asp-route-slug="@item.Slug" class="cart-item-img">
+                        <img src="@item.ImageUrl" alt="@item.Name" />
+                    </a>
+                    <div class="cart-item-info">
+                        <a asp-page="/Products/Details" asp-route-slug="@item.Slug" class="cart-item-name">@item.Name</a>
+                        <span class="cart-item-price">S$ @item.UnitPrice.ToString("0.00")</span>
+                    </div>
+                    <form method="post" asp-page-handler="Update" class="cart-item-qty">
+                        <input type="hidden" name="productId" value="@item.ProductId" />
+                        <input type="number" name="quantity" value="@item.Quantity" min="0" max="50" onchange="this.form.submit()" />
+                    </form>
+                    <span class="cart-item-total">S$ @item.LineTotal.ToString("0.00")</span>
+                    <form method="post" asp-page-handler="Remove">
+                        <input type="hidden" name="productId" value="@item.ProductId" />
+                        <button type="submit" class="cart-item-remove" title="Remove">✕</button>
+                    </form>
+                </div>
+            }
+            <form method="post" asp-page-handler="Clear">
+                <button type="submit" class="btn-text">Clear cart</button>
+            </form>
+        </div>
+
+        <aside class="cart-summary">
+            <h3>Order Summary</h3>
+            <div class="summary-row"><span>Subtotal</span><span>S$ @cart.Subtotal.ToString("0.00")</span></div>
+            <div class="summary-row">
+                <span>Delivery</span>
+                <span>@(cart.DeliveryFee == 0 ? "FREE" : $"S$ {cart.DeliveryFee:0.00}")</span>
+            </div>
+            @if (cart.DeliveryFee > 0)
+            {
+                <p class="summary-hint">Add S$ @((80m - cart.Subtotal).ToString("0.00")) more for free delivery 🎉</p>
+            }
+            <div class="summary-row summary-total"><span>Total</span><span>S$ @cart.Total.ToString("0.00")</span></div>
+            <a class="btn-primary btn-block btn-lg" asp-page="/Checkout/Index">Proceed to Checkout</a>
+            <a class="btn-text btn-block" asp-page="/Products/Index">← Continue shopping</a>
+        </aside>
+    </div>
+}

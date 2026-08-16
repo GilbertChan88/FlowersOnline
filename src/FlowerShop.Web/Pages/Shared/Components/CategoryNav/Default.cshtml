@@ -1,0 +1,52 @@
+@using FlowerShop.Web.ViewComponents
+@model CategoryNavModel
+
+<nav class="main-nav">
+    <div class="container">
+        <ul class="nav-list">
+            @foreach (var cat in Model.Categories)
+            {
+                var isFlowers = cat.Slug == "flowers";
+                <li class="nav-item @(isFlowers ? "has-mega" : "")">
+                    <a asp-page="/Products/Index" asp-route-category="@cat.Slug">
+                        <span class="nav-icon">@cat.Icon</span> @cat.Name
+                        @if (isFlowers)
+                        {
+                            <span class="caret">▾</span>
+                        }
+                    </a>
+                    @if (isFlowers)
+                    {
+                        <div class="mega-menu">
+                            <div class="mega-col">
+                                <h4>Shop by Type</h4>
+                                <a asp-page="/Products/Index" asp-route-category="flowers">All Flowers</a>
+                                <a asp-page="/Products/Index" asp-route-category="flowers" asp-route-search="Roses">Roses</a>
+                                <a asp-page="/Products/Index" asp-route-category="flowers" asp-route-search="Tulip">Tulips</a>
+                                <a asp-page="/Products/Index" asp-route-category="flowers" asp-route-search="Sunflower">Sunflowers</a>
+                                <a asp-page="/Products/Index" asp-route-category="flowers" asp-route-search="Lily">Lilies</a>
+                                <a asp-page="/Products/Index" asp-route-category="flowers" asp-route-search="Orchid">Orchids</a>
+                                <a asp-page="/Products/Index" asp-route-category="flowers" asp-route-search="Hydrangea">Hydrangeas</a>
+                            </div>
+                            <div class="mega-col">
+                                <h4>Shop by Collection</h4>
+                                <a asp-page="/Products/Index" asp-route-collection="Hat Box">Flower In A Box</a>
+                                <a asp-page="/Products/Index" asp-route-collection="Fresh Flowers">Fresh Bouquets</a>
+                                <a asp-page="/Products/Index" asp-route-collection="Combos">Combos</a>
+                                <a asp-page="/Products/Index" asp-route-collection="Personalised Box">Personalised Box</a>
+                                <a asp-page="/Products/Index" asp-route-category="flowers" asp-route-sort="price-desc">Premium Flowers</a>
+                            </div>
+                            <div class="mega-col">
+                                <h4>Shop by Occasion</h4>
+                                @foreach (var occ in Model.Occasions.Take(8))
+                                {
+                                    <a asp-page="/Products/Index" asp-route-occasion="@occ.Slug">@occ.Name</a>
+                                }
+                            </div>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+</nav>

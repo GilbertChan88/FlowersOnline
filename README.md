@@ -1,0 +1,144 @@
+# 🌸 FlowersOnline
+
+A gift & flower shop portal built with **ASP.NET Core 8** (Razor Pages storefront **+** a JSON **Web API**), **Entity Framework Core**, and a fully seeded product catalog. The design is inspired by popular Singapore flower-delivery sites such as [fnp.sg](https://www.fnp.sg/) and [fareastflora.com](https://www.fareastflora.com/).
+
+> ⚠️ Demo project — no real payments are processed and product imagery is served from a placeholder image service.
+
+---
+
+## ✨ Features
+
+**Storefront (Razor Pages)**
+- Home page with hero banner, category shortcut circles, and curated collection rows (Birthday Gifts, Hat Box, Combos, Personalised Box)
+- Mega-menu navigation (shop by type / collection / occasion)
+- Product listing with sidebar filters (occasion, price), sorting, and pagination
+- Product detail page with rating, reviews, related products, and a quantity stepper
+- Session-based shopping cart with AJAX "add to cart" and a live header badge
+- Checkout with delivery + purchaser details, validation, and an order confirmation page
+- Fully responsive layout
+
+**Web API (`/api`)** — documented with Swagger at `/swagger` (Development)
+| Method | Route | Description |
+| ------ | ----- | ----------- |
+| GET | `/api/categories` | List categories with product counts |
+| GET | `/api/categories/{slug}` | Get a category |
+| GET | `/api/products` | List/filter products (`category`, `occasion`, `collection`, `search`, `minPrice`, `maxPrice`, `sort`, `page`, `pageSize`) |
+| GET | `/api/products/{id}` | Get a product by id |
+| GET | `/api/products/by-slug/{slug}` | Get a product by slug |
+| GET | `/api/cart` · POST `/api/cart/add` · `/api/cart/update` · `/api/cart/remove/{id}` · `/api/cart/clear` | Session cart |
+| POST | `/api/orders` | Create an order |
+| GET | `/api/orders/{orderNumber}` | Retrieve an order |
+
+**Seed data** — on first run the database is created and populated with **10 categories**, **10 occasions**, **40+ products** across every collection, plus reviews for the best sellers.
+
+---
+
+## 🧱 Tech stack
+
+- ASP.NET Core 8 (Razor Pages + MVC Controllers for the API)
+- Entity Framework Core 8 with **SQLite** (zero-config local dev; swappable for a hosted DB)
+- Swashbuckle (Swagger / OpenAPI)
+- Bootstrap grid + a custom theme (`wwwroot/css/site.css`)
+
+---
+
+## 🚀 Running locally
+
+Prerequisites: [.NET SDK 8.0](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+```bash
+cd src/FlowerShop.Web
+dotnet run
+```
+
+Then open the URL printed in the console (e.g. `http://localhost:5212`).
+The SQLite database (`flowershop.db`) is created and seeded automatically on first run.
+
+- Storefront: `/`
+- API docs (Swagger): `/swagger`
+
+### Project layout
+
+```
+FlowersOnline/
+├─ Dockerfile                # Container build (Azure + Heroku)
+├─ heroku.yml                # Heroku container manifest
+├─ global.json               # Pins the .NET 8 SDK
+├─ .github/workflows/ci.yml  # Build CI
+└─ src/FlowerShop.Web/
+   ├─ Controllers/           # Web API (Products, Categories, Cart, Orders)
+   ├─ Data/                  # AppDbContext + DbSeeder
+   ├─ Models/                # Entities + DTOs
+   ├─ Services/              # Session-based CartService
+   ├─ ViewComponents/        # Mega-menu nav + cart badge
+   ├─ Pages/                 # Razor Pages storefront
+   ├─ Migrations/            # EF Core migrations
+   └─ wwwroot/               # CSS / JS / assets
+```
+
+---
+
+## 🗄️ Database configuration
+
+The connection string is read from `ConnectionStrings:DefaultConnection` (defaults to a local SQLite file). Override it per environment, e.g.:
+
+```bash
+export ConnectionStrings__DefaultConnection="Data Source=/home/data/flowershop.db"
+```
+
+> **Note on hosted platforms:** Azure App Service and Heroku have an *ephemeral* filesystem, so a SQLite file resets on restart. Because the app **re-seeds automatically**, the demo still works perfectly. For durable data, point the connection string at a mounted volume, or switch the provider to SQL Server / PostgreSQL in `Program.cs` (`UseSqlServer` / `UseNpgsql`) and regenerate migrations.
+
+---
+
+## ☁️ Deployment
+
+A multi-stage `Dockerfile` is included and works on both platforms. It binds to the `$PORT` provided by the host.
+
+### Option A — Azure
+
+**Azure App Service (container):**
+```bash
+# Build & push to Azure Container Registry
+az acr build --registry <myregistry> --image flowersonline:latest .
+
+# Create/point a Web App at the image
+az webapp create --resource-group <rg> --plan <plan> \
+  --name <app-name> --deployment-container-image-name <myregistry>.azurecr.io/flowersonline:latest
+az webapp config appsettings set -g <rg> -n <app-name> --settings WEBSITES_PORT=8080
+```
+
+**Azure App Service (no container)** — deploy the framework build directly:
+```bash
+dotnet publish src/FlowerShop.Web -c Release -o ./publish
+# then: zip deploy ./publish, or use the Azure/VS Code deploy tooling / GitHub Actions
+```
+
+### Option B — Heroku (container stack)
+
+```bash
+heroku create <your-app>
+heroku stack:set container -a <your-app>
+git push heroku main        # builds using Dockerfile + heroku.yml
+heroku open -a <your-app>
+```
+
+`heroku.yml` builds from the `Dockerfile` and starts the web process bound to Heroku's dynamic `$PORT`.
+
+---
+
+## 🧪 Handy API examples
+
+```bash
+# List roses, cheapest first
+curl "http://localhost:5212/api/products?search=Rose&sort=price-asc"
+
+# Place an order
+curl -X POST http://localhost:5212/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{
+        "customerName":"Ada Lovelace","customerEmail":"ada@example.com",
+        "recipientName":"Grace","deliveryAddress":"1 Science Park Dr, S118240",
+        "deliveryDate":"2026-08-20T00:00:00",
+        "items":[{"productId":1,"quantity":1}]
+      }'
+```

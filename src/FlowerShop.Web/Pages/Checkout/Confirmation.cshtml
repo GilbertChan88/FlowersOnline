@@ -1,0 +1,47 @@
+@page
+@model FlowerShop.Web.Pages.Checkout.ConfirmationModel
+@{
+    ViewData["Title"] = "Order Confirmed";
+    var o = Model.Order;
+}
+
+<div class="container confirmation">
+    <div class="confirmation-card">
+        <div class="confirmation-icon">🎉</div>
+        <h1>Thank you, @o.CustomerName!</h1>
+        <p class="confirmation-lead">Your order has been confirmed. A confirmation has been sent to <strong>@o.CustomerEmail</strong>.</p>
+
+        <div class="confirmation-ref">
+            <span>Order Number</span>
+            <strong>@o.OrderNumber</strong>
+        </div>
+
+        <div class="confirmation-details">
+            <div>
+                <h4>Delivering to</h4>
+                <p>@o.RecipientName<br />@o.DeliveryAddress</p>
+                <p>📅 @o.DeliveryDate.ToString("dddd, d MMM yyyy")</p>
+                @if (!string.IsNullOrWhiteSpace(o.GiftMessage))
+                {
+                    <p class="gift-note">💌 "@o.GiftMessage"</p>
+                }
+            </div>
+            <div>
+                <h4>Order items</h4>
+                @foreach (var item in o.Items)
+                {
+                    <div class="conf-item">
+                        <span>@item.Quantity × @item.ProductName</span>
+                        <span>S$ @item.LineTotal.ToString("0.00")</span>
+                    </div>
+                }
+                <div class="conf-item conf-total">
+                    <span>Total</span>
+                    <span>S$ @o.Total.ToString("0.00")</span>
+                </div>
+            </div>
+        </div>
+
+        <a class="btn-primary btn-lg" asp-page="/Index">Continue Shopping</a>
+    </div>
+</div>

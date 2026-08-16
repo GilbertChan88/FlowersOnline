@@ -1,0 +1,130 @@
+@page
+@model FlowerShop.Web.Pages.Products.IndexModel
+@{
+    ViewData["Title"] = Model.Heading;
+    var start = Model.TotalCount == 0 ? 0 : (Model.PageNumber - 1) * FlowerShop.Web.Pages.Products.IndexModel.PageSize + 1;
+    var end = Math.Min(Model.PageNumber * FlowerShop.Web.Pages.Products.IndexModel.PageSize, Model.TotalCount);
+}
+
+<div class="container listing-header">
+    <h1>@Model.Heading</h1>
+    @if (!string.IsNullOrWhiteSpace(Model.Intro))
+    {
+        <p class="listing-intro">@Model.Intro</p>
+    }
+</div>
+
+<!-- Category shortcut circles -->
+<section class="container category-strip compact">
+    <div class="category-circles">
+        @foreach (var cat in Model.Categories)
+        {
+            <a class="category-circle @(cat.Slug == Model.Category ? "active" : "")"
+               asp-page="/Products/Index" asp-route-category="@cat.Slug">
+                <span class="circle-icon">@cat.Icon</span>
+                <span>@cat.Name</span>
+            </a>
+        }
+    </div>
+</section>
+
+<div class="container">
+    <nav class="breadcrumb-nav">
+        <a asp-page="/Index">Home</a> <span>›</span> <span>@Model.Heading</span>
+    </nav>
+</div>
+
+<div class="container listing-layout">
+    <!-- Sidebar filters -->
+    <aside class="filters">
+        <form method="get" id="filterForm">
+            @if (!string.IsNullOrWhiteSpace(Model.Category)) { <input type="hidden" name="category" value="@Model.Category" /> }
+            @if (!string.IsNullOrWhiteSpace(Model.Collection)) { <input type="hidden" name="collection" value="@Model.Collection" /> }
+            @if (!string.IsNullOrWhiteSpace(Model.Search)) { <input type="hidden" name="search" value="@Model.Search" /> }
+            <input type="hidden" name="sort" value="@Model.Sort" />
+
+            <div class="filter-group">
+                <h4>Occasion</h4>
+                <ul class="filter-list">
+                    <li><a asp-page="/Products/Index" asp-route-category="@Model.Category" asp-route-collection="@Model.Collection" class="@(string.IsNullOrEmpty(Model.Occasion) ? "active" : "")">All Occasions</a></li>
+                    @foreach (var occ in Model.Occasions)
+                    {
+                        <li>
+                            <a asp-page="/Products/Index" asp-route-category="@Model.Category"
+                               asp-route-collection="@Model.Collection" asp-route-occasion="@occ.Slug"
+                               class="@(occ.Slug == Model.Occasion ? "active" : "")">@occ.Name</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <div class="filter-group">
+                <h4>Price (S$)</h4>
+                <div class="price-inputs">
+                    <input type="number" name="minPrice" min="0" placeholder="Min" value="@Model.MinPrice" />
+                    <span>–</span>
+                    <input type="number" name="maxPrice" min="0" placeholder="Max" value="@Model.MaxPrice" />
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.Occasion)) { <input type="hidden" name="occasion" value="@Model.Occasion" /> }
+                <button type="submit" class="btn-outline btn-block">Apply</button>
+            </div>
+        </form>
+    </aside>
+
+    <!-- Product grid + toolbar -->
+    <div class="listing-main">
+        <div class="listing-toolbar">
+            <span class="result-count">Showing @start–@end of @Model.TotalCount gifts</span>
+            <form method="get" class="sort-form">
+                @if (!string.IsNullOrWhiteSpace(Model.Category)) { <input type="hidden" name="category" value="@Model.Category" /> }
+                @if (!string.IsNullOrWhiteSpace(Model.Occasion)) { <input type="hidden" name="occasion" value="@Model.Occasion" /> }
+                @if (!string.IsNullOrWhiteSpace(Model.Collection)) { <input type="hidden" name="collection" value="@Model.Collection" /> }
+                @if (!string.IsNullOrWhiteSpace(Model.Search)) { <input type="hidden" name="search" value="@Model.Search" /> }
+                <label>Sort By</label>
+                <select name="sort" onchange="this.form.submit()">
+                    <option value="" selected="@(string.IsNullOrEmpty(Model.Sort))">Recommended</option>
+                    <option value="price-asc" selected="@(Model.Sort == "price-asc")">Price: Low to High</option>
+                    <option value="price-desc" selected="@(Model.Sort == "price-desc")">Price: High to Low</option>
+                    <option value="rating" selected="@(Model.Sort == "rating")">Top Rated</option>
+                    <option value="newest" selected="@(Model.Sort == "newest")">Newest</option>
+                </select>
+            </form>
+        </div>
+
+        @if (Model.Products.Count == 0)
+        {
+            <div class="empty-state">
+                <p>😔 No products matched your filters.</p>
+                <a class="btn-primary" asp-page="/Products/Index">View all products</a>
+            </div>
+        }
+        else
+        {
+            <div class="product-grid">
+                @foreach (var product in Model.Products)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="pagination">
+                    @if (Model.PageNumber > 1)
+                    {
+                        <a asp-page="/Products/Index" asp-all-route-data="Model.RouteFor(Model.PageNumber - 1)">‹ Prev</a>
+                    }
+                    @for (int p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <a asp-page="/Products/Index" asp-all-route-data="Model.RouteFor(p)"
+                           class="@(p == Model.PageNumber ? "active" : "")">@p</a>
+                    }
+                    @if (Model.PageNumber < Model.TotalPages)
+                    {
+                        <a asp-page="/Products/Index" asp-all-route-data="Model.RouteFor(Model.PageNumber + 1)">Next ›</a>
+                    }
+                </nav>
+            }
+        }
+    </div>
+</div>

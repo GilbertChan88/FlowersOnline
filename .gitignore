@@ -1,0 +1,25 @@
+# ---- .NET ----
+bin/
+obj/
+out/
+[Bb]in/
+[Oo]bj/
+*.user
+*.userosscache
+*.suo
+.vs/
+.vscode/
+
+# ---- Build artifacts ----
+publish/
+*.dll
+*.pdb
+
+# ---- Local database (SQLite) ----
+*.db
+*.db-shm
+*.db-wal
+
+# ---- OS files ----
+.DS_Store
+Thumbs.db

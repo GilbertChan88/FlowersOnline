@@ -1,0 +1,47 @@
+@model FlowerShop.Web.Models.Product
+
+<div class="product-card">
+    <a class="product-card-media" asp-page="/Products/Details" asp-route-slug="@Model.Slug">
+        <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" />
+        <div class="badges">
+            @if (Model.SameDayDelivery)
+            {
+                <span class="badge-delivery">⏱ 60 min</span>
+            }
+            @if (Model.IsNew)
+            {
+                <span class="badge-new">NEW</span>
+            }
+            @if (Model.IsOnSale)
+            {
+                <span class="badge-sale">@Model.DiscountPercent% OFF</span>
+            }
+        </div>
+    </a>
+    <div class="product-card-body">
+        <a class="product-name" asp-page="/Products/Details" asp-route-slug="@Model.Slug">@Model.Name</a>
+        @if (Model.OptionsCount > 0)
+        {
+            <div class="product-options">@Model.OptionsCount Options Available</div>
+        }
+        <div class="product-price-row">
+            <span class="price">S$ @Model.Price.ToString("0.00")</span>
+            @if (Model.IsOnSale)
+            {
+                <span class="old-price">S$ @Model.OldPrice!.Value.ToString("0.00")</span>
+            }
+            @if (Model.Rating > 0)
+            {
+                <span class="rating-pill">@Model.Rating.ToString("0.0") ★</span>
+            }
+        </div>
+        <div class="product-meta">
+            <span>Earliest Delivery: <strong>Today</strong></span>
+            @if (Model.ReviewCount > 0)
+            {
+                <span class="reviews">@Model.ReviewCount Reviews</span>
+            }
+        </div>
+        <button class="btn-add-cart" data-add-to-cart data-product-id="@Model.Id">Add to Cart</button>
+    </div>
+</div>

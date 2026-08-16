@@ -1,0 +1,96 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Flower Delivery Singapore – Fresh Flowers & Gifts";
+    string[] collectionTitles = new[]
+    {
+        "Birthday Gifts – Same Day Delivery",
+        "Hat Box Flower Collection",
+        "Combos – Double the Happiness",
+        "Flowers in Personalised Box"
+    };
+    var collectionKeys = new[] { "Birthday Gifts", "Hat Box", "Combos", "Personalised Box" };
+}
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container hero-inner">
+        <div class="hero-banner">
+            <div class="hero-content">
+                <p class="hero-eyebrow">🌻 Gifts for everyone</p>
+                <h1>Send something<br />beautiful today</h1>
+                <p class="hero-sub">Surprise them with fresh flowers, cakes &amp; gifts — delivered same day across Singapore.</p>
+                <a class="btn-primary" asp-page="/Products/Index">Send Wishes</a>
+            </div>
+        </div>
+        <div class="hero-side">
+            <a class="hero-side-card" asp-page="/Products/Index" asp-route-collection="Hat Box">
+                <div>
+                    <strong>Same Day Delivery</strong>
+                    <span>Order before 5pm</span>
+                </div>
+                <span class="hero-side-emoji">💐</span>
+            </a>
+            <a class="hero-side-card" asp-page="/Products/Index" asp-route-category="plants">
+                <div>
+                    <strong>Flower Stands</strong>
+                    <span>Grand openings &amp; more</span>
+                </div>
+                <span class="hero-side-emoji">🪴</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Category shortcuts -->
+<section class="container category-strip">
+    <div class="category-circles">
+        <a class="category-circle" asp-page="/Products/Index" asp-route-collection="Hat Box">
+            <span class="circle-icon">⏱️</span>
+            <span>60 Min</span>
+        </a>
+        @foreach (var cat in Model.FeaturedCategories)
+        {
+            <a class="category-circle" asp-page="/Products/Index" asp-route-category="@cat.Slug">
+                <span class="circle-icon">@cat.Icon</span>
+                <span>@cat.Name</span>
+            </a>
+        }
+    </div>
+</section>
+
+<section class="container intro-block">
+    <h2>Flower Delivery Singapore – Your Trusted Online Flower Shop</h2>
+    <p>Welcome to FlowersOnline — Singapore's trusted online flower shop for fresh blooms, cakes, hampers and thoughtful gifts for every occasion.</p>
+</section>
+
+<!-- Collection rows -->
+@for (int i = 0; i < collectionKeys.Length; i++)
+{
+    var key = collectionKeys[i];
+    if (Model.Collections.TryGetValue(key, out var items) && items.Count > 0)
+    {
+        <section class="container product-section">
+            <div class="section-head">
+                <h3>@collectionTitles[i]</h3>
+                <a class="view-all" asp-page="/Products/Index" asp-route-collection="@key">VIEW ALL</a>
+            </div>
+            <div class="product-grid">
+                @foreach (var product in items)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+        </section>
+    }
+}
+
+<!-- Value props -->
+<section class="value-props">
+    <div class="container value-grid">
+        <div class="value-item"><span>🚚</span><h4>Same-Day Delivery</h4><p>Order before 5pm for delivery today.</p></div>
+        <div class="value-item"><span>🌿</span><h4>Farm-Fresh Flowers</h4><p>Hand-picked and arranged by expert florists.</p></div>
+        <div class="value-item"><span>💳</span><h4>Secure Checkout</h4><p>Safe and easy payment, every time.</p></div>
+        <div class="value-item"><span>💬</span><h4>7-Day Support</h4><p>We're here to help whenever you need us.</p></div>
+    </div>
+</section>
