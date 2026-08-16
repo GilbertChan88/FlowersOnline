@@ -16,6 +16,12 @@ A gift & flower shop portal built with **ASP.NET Core 8** (Razor Pages storefron
 - Session-based shopping cart with AJAX "add to cart" and a live header badge
 - Checkout with delivery + purchaser details, validation, and an order confirmation page
 - Fully responsive layout
+- Real product photography (curated [Unsplash](https://unsplash.com/license) images, free for commercial use)
+
+**Admin portal (`/Admin`)** — password-protected back office
+- **Analytics dashboard**: KPI cards (revenue, orders, average order value, products, customers, units sold, low-stock) plus interactive charts (revenue trend, orders by status, revenue by category, top products) and a recent-orders feed
+- **Catalog management**: create, edit and delete products (category, pricing, sale price, stock, rating, occasions, image URL with live preview)
+- **Order management**: browse orders, filter by status, and update fulfilment status
 
 **Web API (`/api`)** — documented with Swagger at `/swagger` (Development)
 | Method | Route | Description |
@@ -28,8 +34,9 @@ A gift & flower shop portal built with **ASP.NET Core 8** (Razor Pages storefron
 | GET | `/api/cart` · POST `/api/cart/add` · `/api/cart/update` · `/api/cart/remove/{id}` · `/api/cart/clear` | Session cart |
 | POST | `/api/orders` | Create an order |
 | GET | `/api/orders/{orderNumber}` | Retrieve an order |
+| GET | `/api/analytics` | Aggregated store metrics (`revenueDays` optional) |
 
-**Seed data** — on first run the database is created and populated with **10 categories**, **10 occasions**, **40+ products** across every collection, plus reviews for the best sellers.
+**Seed data** — on first run the database is created and populated with **10 categories**, **10 occasions**, **40+ products** across every collection, reviews for the best sellers, and **~55 sample orders** spread over the last 30 days so the analytics dashboard has data immediately.
 
 ---
 
@@ -75,6 +82,27 @@ FlowersOnline/
    ├─ Migrations/            # EF Core migrations
    └─ wwwroot/               # CSS / JS / assets
 ```
+
+---
+
+## 🔐 Admin portal
+
+Visit **`/Admin`** (linked from the site footer as *Admin Portal*).
+
+- **Demo password:** `admin123`
+- Override it with the `Admin:Password` configuration key, e.g.
+  ```bash
+  export Admin__Password="a-strong-secret"
+  ```
+- Auth is a lightweight session gate suited to a demo. For production, replace it with [ASP.NET Core Identity](https://learn.microsoft.com/aspnet/core/security/authentication/identity).
+
+The portal provides the analytics dashboard, product catalog CRUD, and order status management described above.
+
+---
+
+## 🖼️ Product images
+
+Product photos are curated [Unsplash](https://unsplash.com/license) images (free for commercial use, no attribution required), selected automatically from the product name/keywords. You can override any product's image from the admin **Edit product** screen — paste any image URL and a live preview updates instantly. Leaving the image blank auto-picks a matching stock photo.
 
 ---
 

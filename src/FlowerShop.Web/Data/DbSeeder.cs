@@ -15,7 +15,12 @@ public static class DbSeeder
         await db.Database.MigrateAsync();
 
         if (await db.Products.AnyAsync())
-            return; // Already seeded.
+        {
+            // Existing database: upgrade any legacy placeholder images in place
+            // so previously-seeded (persistent) databases also get real photos.
+            await BackfillImagesAsync(db);
+            return;
+        }
 
         // ---------------------------------------------------------------
         // Categories (mega-menu + round shortcut chips on the home page)
@@ -63,9 +68,8 @@ public static class DbSeeder
         // Products
         // ---------------------------------------------------------------
         var random = new Random(20260816);
-        int lockId = 100;
 
-        // Local helper to build a product with a themed, stable image.
+        // Local helper to build a product with a curated, real product photo.
         Product P(
             string name, decimal price, Category category, string keywords,
             string collection, decimal? oldPrice = null, bool isNew = false,
@@ -75,7 +79,7 @@ public static class DbSeeder
         {
             occ ??= Array.Empty<Occasion>();
             var slug = Slugify(name);
-            var image = $"https://loremflickr.com/600/600/{Uri.EscapeDataString(keywords)}?lock={lockId++}";
+            var image = ImageFor(keywords);
             var p = new Product
             {
                 Name = name,
@@ -194,6 +198,169 @@ public static class DbSeeder
             }
         }
         db.Reviews.AddRange(reviews);
+        await db.SaveChangesAsync();
+
+        // ---------------------------------------------------------------
+        // Sample orders spread across the last 30 days so the admin
+        // analytics dashboard has meaningful data out of the box.
+        // ---------------------------------------------------------------
+        var buyerNames = new[] { "Wei Ling Tan", "Rajesh Kumar", "Michelle Teo", "Daniel Ong", "Priya Sharma", "Jason Lim", "Aisha Rahman", "Grace Wong", "Marcus Lee", "Sofia Fernandez", "Ethan Ng", "Chloe Goh" };
+        var addresses = new[]
+        {
+            "12 Marina Boulevard, #14-01, Singapore 018982",
+            "88 Orchard Road, #05-12, Singapore 238841",
+            "5 Tampines Central 6, #09-33, Singapore 529482",
+            "230 Victoria Street, #10-08, Singapore 188024",
+            "1 Harbourfront Walk, #03-07, Singapore 098585",
+            "50 Jurong Gateway Road, #12-04, Singapore 608549",
+        };
+        var giftNotes = new[]
+        {
+            "Happy Birthday! Wishing you all the best.",
+            "Congratulations on your big day!",
+            "Thinking of you — get well soon.",
+            "With love and gratitude.",
+            null, null,
+        };
+
+        // Delivered orders dominate; a few are in-flight or cancelled.
+        var statusPool = new[]
+        {
+            OrderStatus.Delivered, OrderStatus.Delivered, OrderStatus.Delivered,
+            OrderStatus.Delivered, OrderStatus.Confirmed, OrderStatus.Confirmed,
+            OrderStatus.OutForDelivery, OrderStatus.Pending, OrderStatus.Cancelled,
+        };
+
+        var orders = new List<Order>();
+        int orderCount = 55;
+        for (int i = 0; i < orderCount; i++)
+        {
+            var createdAt = DateTime.UtcNow
+                .AddDays(-random.Next(0, 30))
+                .AddHours(-random.Next(0, 24))
+                .AddMinutes(-random.Next(0, 60));
+
+            var buyer = buyerNames[random.Next(buyerNames.Length)];
+            var status = statusPool[random.Next(statusPool.Length)];
+
+            var order = new Order
+            {
+                OrderNumber = $"FO-{createdAt:yyyyMMdd}-{random.Next(0x1000, 0xFFFF):X4}",
+                CustomerName = buyer,
+                CustomerEmail = buyer.Split(' ')[0].ToLowerInvariant() + "@example.com",
+                CustomerPhone = $"+65 8{random.Next(1000000, 9999999)}",
+                RecipientName = buyerNames[random.Next(buyerNames.Length)],
+                DeliveryAddress = addresses[random.Next(addresses.Length)],
+                RecipientPhone = $"+65 9{random.Next(1000000, 9999999)}",
+                DeliveryDate = createdAt.Date.AddDays(random.Next(1, 4)),
+                GiftMessage = giftNotes[random.Next(giftNotes.Length)],
+                Status = status,
+                CreatedAt = createdAt,
+            };
+
+            // 1–3 distinct line items per order.
+            var lineCount = random.Next(1, 4);
+            var picked = products.OrderBy(_ => random.Next()).Take(lineCount).ToList();
+            foreach (var product in picked)
+            {
+                var qty = random.Next(1, 4);
+                order.Items.Add(new OrderItem
+                {
+                    ProductId = product.Id,
+                    ProductName = product.Name,
+                    ImageUrl = product.ImageUrl,
+                    UnitPrice = product.Price,
+                    Quantity = qty,
+                });
+            }
+
+            order.Subtotal = order.Items.Sum(x => x.LineTotal);
+            order.DeliveryFee = order.Subtotal >= 80m ? 0m : 9.90m;
+            order.Total = order.Subtotal + order.DeliveryFee;
+            orders.Add(order);
+        }
+
+        db.Orders.AddRange(orders);
+        await db.SaveChangesAsync();
+    }
+
+    // -------------------------------------------------------------------
+    // Curated, royalty-free product photography (Unsplash).
+    // Unsplash images are free to use commercially with no attribution
+    // required (https://unsplash.com/license). The image shown is chosen by
+    // matching keywords/name tokens against this priority-ordered table.
+    // -------------------------------------------------------------------
+    private const string ImgSize = "?auto=format&fit=crop&w=800&h=800&q=80";
+
+    private static readonly (string Token, string PhotoId)[] ImageMap =
+    {
+        // Non-floral gift categories first (more specific tokens).
+        ("cake",       "photo-1488477181946-6428a0291777"),
+        ("ferrero",    "photo-1488477181946-6428a0291777"),
+        ("chocolate",  "photo-1542601906990-b4d3fb773b09"),
+        ("champagne",  "photo-1414235077428-338989a2e8c0"),
+        ("wine",       "photo-1414235077428-338989a2e8c0"),
+        ("fruit",      "photo-1513558161293-cdaf765ed2fd"),
+        ("gourmet",    "photo-1513558161293-cdaf765ed2fd"),
+        ("hamper",     "photo-1513558161293-cdaf765ed2fd"),
+        ("basket",     "photo-1513558161293-cdaf765ed2fd"),
+        ("baby",       "photo-1513558161293-cdaf765ed2fd"),
+        ("balloon",    "photo-1530103862676-de8c9debad1d"),
+        ("monstera",   "photo-1485955900006-10f4d324d411"),
+        ("succulent",  "photo-1485955900006-10f4d324d411"),
+        ("money",      "photo-1485955900006-10f4d324d411"),
+        ("plant",      "photo-1485955900006-10f4d324d411"),
+        ("perfume",    "photo-1592945403244-b3fbafd7f539"),
+        // Flower types.
+        ("tulip",      "photo-1490750967868-88aa4486c946"),
+        ("sunflower",  "photo-1597848212624-a19eb35e2651"),
+        ("orchid",     "photo-1566938064504-a379175168b2"),
+        ("lily",       "photo-1587814177073-c10efb326f2a"),
+        ("funeral",    "photo-1587814177073-c10efb326f2a"),
+        ("sympathy",   "photo-1587814177073-c10efb326f2a"),
+        ("hydrangea",  "photo-1526047932273-341f2a7631f9"),
+        ("purple",     "photo-1468327768560-75b778cbb551"),
+        ("peach",      "photo-1519378058457-4c29a0a2efac"),
+        ("teddy",      "photo-1587556930799-8dca6fad6d41"),
+        ("graduation", "photo-1455659817273-f96807779a8a"),
+        ("red",        "photo-1518621736915-f3b1c41bfd00"),
+        ("rose",       "photo-1587556930799-8dca6fad6d41"),
+        ("pink",       "photo-1563241527-3004b7be0ffd"),
+        ("colourful",  "photo-1508610048659-a06b669e3321"),
+        ("mixed",      "photo-1508610048659-a06b669e3321"),
+        ("box",        "photo-1591886960571-74d43a9d4166"),
+        ("gift",       "photo-1591886960571-74d43a9d4166"),
+        // Generic flower fallbacks.
+        ("bloom",      "photo-1470509037663-253afd7f0f51"),
+        ("flower",     "photo-1508610048659-a06b669e3321"),
+    };
+
+    private const string DefaultPhotoId = "photo-1508610048659-a06b669e3321";
+
+    /// <summary>Selects a curated Unsplash product photo for the given text.</summary>
+    public static string ImageFor(string text)
+    {
+        var lower = (text ?? string.Empty).ToLowerInvariant();
+        foreach (var (token, photoId) in ImageMap)
+        {
+            if (lower.Contains(token))
+                return $"https://images.unsplash.com/{photoId}{ImgSize}";
+        }
+        return $"https://images.unsplash.com/{DefaultPhotoId}{ImgSize}";
+    }
+
+    /// <summary>Replaces any legacy placeholder image URLs with curated photos.</summary>
+    private static async Task BackfillImagesAsync(AppDbContext db)
+    {
+        var stale = await db.Products
+            .Where(p => p.ImageUrl == null || p.ImageUrl.Contains("loremflickr"))
+            .ToListAsync();
+
+        if (stale.Count == 0) return;
+
+        foreach (var product in stale)
+            product.ImageUrl = ImageFor(product.Name);
+
         await db.SaveChangesAsync();
     }
 

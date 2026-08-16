@@ -1,0 +1,41 @@
+@page
+@model FlowerShop.Web.Pages.Admin.LoginModel
+@{
+    ViewData["Title"] = "Admin Login";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login · FlowersOnline</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="admin-login-body">
+    <div class="admin-login-card">
+        <div class="admin-login-brand">
+            <span class="brand-mark">🌸</span>
+            <span>Flowers<span class="brand-accent">Online</span></span>
+        </div>
+        <h1>Admin sign in</h1>
+        <p class="admin-login-sub">Manage your catalog and view store analytics.</p>
+
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <div class="admin-login-error">@Model.Error</div>
+        }
+
+        <form method="post">
+            <label asp-for="Password">Password</label>
+            <input asp-for="Password" type="password" autofocus placeholder="Enter admin password" />
+            <button type="submit" class="btn-primary btn-block btn-lg">Sign in</button>
+        </form>
+
+        <p class="admin-login-hint">Demo password: <code>admin123</code></p>
+        <a class="admin-login-back" asp-page="/Index">← Back to store</a>
+    </div>
+</body>
+</html>

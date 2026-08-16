@@ -1,0 +1,124 @@
+@page
+@model FlowerShop.Web.Pages.Admin.Products.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add product" : "Edit product";
+}
+
+<div class="admin-page-head">
+    <div><p><a asp-page="Index" style="color:#7a856a;text-decoration:none;">← Back to products</a></p></div>
+</div>
+
+<form method="post" class="admin-form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <input type="hidden" asp-for="Input.Id" />
+
+    <div class="field">
+        <label asp-for="Input.Name">Product name</label>
+        <input asp-for="Input.Name" type="text" placeholder="e.g. Romantic 18 Red Roses Bouquet" />
+        <span asp-validation-for="Input.Name" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="Input.Description">Description</label>
+        <textarea asp-for="Input.Description" rows="3" placeholder="Describe the arrangement…"></textarea>
+    </div>
+
+    <div class="row2">
+        <div class="field">
+            <label asp-for="Input.CategoryId">Category</label>
+            <select asp-for="Input.CategoryId" asp-items="Model.Categories">
+                <option value="">— Select category —</option>
+            </select>
+            <span asp-validation-for="Input.CategoryId" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.Collection">Collection (optional)</label>
+            <input asp-for="Input.Collection" type="text" placeholder="e.g. Hat Box, Combos" />
+        </div>
+    </div>
+
+    <div class="row2">
+        <div class="field">
+            <label asp-for="Input.Price">Price (S$)</label>
+            <input asp-for="Input.Price" type="number" step="0.01" min="0" />
+            <span asp-validation-for="Input.Price" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.OldPrice">Original price (optional, for sale)</label>
+            <input asp-for="Input.OldPrice" type="number" step="0.01" min="0" placeholder="Leave blank if not on sale" />
+        </div>
+    </div>
+
+    <div class="field">
+        <label asp-for="Input.ImageUrl">Image URL</label>
+        <input asp-for="Input.ImageUrl" type="url" placeholder="https://…  (leave blank to auto-pick a photo)" id="imgUrl" />
+        <span class="hint">Paste any image URL. Leave blank and we'll choose a matching stock photo based on the name.</span>
+        @if (!string.IsNullOrEmpty(Model.Input.ImageUrl))
+        {
+            <img src="@Model.Input.ImageUrl" class="admin-img-preview" id="imgPreview" alt="preview" />
+        }
+        else
+        {
+            <img src="" class="admin-img-preview" id="imgPreview" alt="preview" style="display:none;" />
+        }
+    </div>
+
+    <div class="row2">
+        <div class="field">
+            <label asp-for="Input.StockQuantity">Stock quantity</label>
+            <input asp-for="Input.StockQuantity" type="number" min="0" />
+        </div>
+        <div class="field">
+            <label asp-for="Input.OptionsCount">Options available</label>
+            <input asp-for="Input.OptionsCount" type="number" min="0" max="20" />
+        </div>
+    </div>
+
+    <div class="row2">
+        <div class="field">
+            <label asp-for="Input.Rating">Rating (0–5)</label>
+            <input asp-for="Input.Rating" type="number" step="0.1" min="0" max="5" />
+        </div>
+        <div class="field">
+            <label asp-for="Input.ReviewCount">Review count</label>
+            <input asp-for="Input.ReviewCount" type="number" min="0" />
+        </div>
+    </div>
+
+    <label style="font-size:13px;font-weight:500;">Occasions</label>
+    <div class="checks">
+        @foreach (var occ in Model.AllOccasions)
+        {
+            <label class="check">
+                <input type="checkbox" name="SelectedOccasions" value="@occ.Id"
+                       checked="@(Model.SelectedOccasions.Contains(occ.Id))" />
+                @occ.Name
+            </label>
+        }
+    </div>
+
+    <div class="checks">
+        <label class="check"><input type="checkbox" asp-for="Input.IsNew" /> Mark as New</label>
+        <label class="check"><input type="checkbox" asp-for="Input.IsBestSeller" /> Best Seller</label>
+        <label class="check"><input type="checkbox" asp-for="Input.SameDayDelivery" /> Same-day delivery</label>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="admin-btn">@(Model.IsNew ? "Create product" : "Save changes")</button>
+        <a asp-page="Index" class="admin-btn admin-btn-outline">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        // Live image preview
+        const urlInput = document.getElementById('imgUrl');
+        const preview = document.getElementById('imgPreview');
+        if (urlInput) {
+            urlInput.addEventListener('input', function () {
+                if (this.value) { preview.src = this.value; preview.style.display = 'block'; }
+                else { preview.style.display = 'none'; }
+            });
+        }
+    </script>
+}

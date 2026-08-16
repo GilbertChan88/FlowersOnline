@@ -42,6 +42,7 @@ builder.Services.AddSession(options =>
     options.Cookie.Name = "FlowersOnline.Session";
 });
 builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 
 var app = builder.Build();
 

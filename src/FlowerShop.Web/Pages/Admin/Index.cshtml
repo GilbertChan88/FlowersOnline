@@ -1,0 +1,151 @@
+@page
+@using System.Text.Json
+@model FlowerShop.Web.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var s = Model.Summary;
+    var jsonOpts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    var revLabels = System.Text.Json.JsonSerializer.Serialize(s.RevenueByDay.Select(x => x.Label));
+    var revValues = System.Text.Json.JsonSerializer.Serialize(s.RevenueByDay.Select(x => x.Value));
+    var statusLabels = System.Text.Json.JsonSerializer.Serialize(s.OrdersByStatus.Select(x => x.Name));
+    var statusValues = System.Text.Json.JsonSerializer.Serialize(s.OrdersByStatus.Select(x => x.Value));
+    var catLabels = System.Text.Json.JsonSerializer.Serialize(s.RevenueByCategory.Select(x => x.Name));
+    var catValues = System.Text.Json.JsonSerializer.Serialize(s.RevenueByCategory.Select(x => x.Value));
+
+    string StatusClass(string st) => "status-" + st.Replace(" ", "").ToLowerInvariant();
+}
+
+<!-- KPI cards -->
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <span class="kpi-icon">💰</span>
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-value">S$ @s.TotalRevenue.ToString("N2")</div>
+        <div class="kpi-sub">Excludes cancelled orders</div>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-icon">📦</span>
+        <div class="kpi-label">Orders</div>
+        <div class="kpi-value">@s.TotalOrders</div>
+        <div class="kpi-sub">@s.PendingOrders in progress</div>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-icon">🧾</span>
+        <div class="kpi-label">Avg Order Value</div>
+        <div class="kpi-value">S$ @s.AverageOrderValue.ToString("N2")</div>
+        <div class="kpi-sub">@s.UnitsSold units sold</div>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-icon">🌷</span>
+        <div class="kpi-label">Products</div>
+        <div class="kpi-value">@s.TotalProducts</div>
+        <div class="kpi-sub">@s.LowStockCount low on stock</div>
+    </div>
+</div>
+
+<!-- Revenue trend + status doughnut -->
+<div class="panel-grid">
+    <div class="panel">
+        <h3>Revenue — last 14 days</h3>
+        <canvas id="revenueChart"></canvas>
+    </div>
+    <div class="panel">
+        <h3>Orders by status</h3>
+        <canvas id="statusChart"></canvas>
+    </div>
+</div>
+
+<!-- Top products + revenue by category -->
+<div class="panel-grid">
+    <div class="panel">
+        <h3>Revenue by category</h3>
+        <canvas id="categoryChart"></canvas>
+    </div>
+    <div class="panel">
+        <h3>Top products</h3>
+        @if (s.TopProducts.Count == 0)
+        {
+            <p style="color:#8a9375;">No sales yet.</p>
+        }
+        @foreach (var tp in s.TopProducts)
+        {
+            <div class="top-product-row">
+                <img src="@tp.ImageUrl" alt="@tp.Name" loading="lazy" />
+                <div>
+                    <div class="tp-name">@tp.Name</div>
+                    <div class="tp-meta">@tp.QuantitySold sold</div>
+                </div>
+                <div class="tp-rev">S$ @tp.Revenue.ToString("N0")</div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Recent orders -->
+<div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin-bottom:0;">Recent orders</h3>
+        <a asp-page="/Admin/Orders/Index" class="admin-btn admin-btn-outline admin-btn-sm">View all</a>
+    </div>
+    <table class="admin-table" style="margin-top:14px;">
+        <thead>
+            <tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var o in s.RecentOrders)
+        {
+            <tr>
+                <td><strong>@o.OrderNumber</strong></td>
+                <td>@o.CustomerName</td>
+                <td>@o.CreatedAt.ToString("d MMM yyyy")</td>
+                <td>S$ @o.Total.ToString("0.00")</td>
+                <td><span class="status @StatusClass(o.Status)">@o.Status</span></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const green = '#4a5d23', gold = '#c9a227', rose = '#d96a8f';
+        const palette = ['#4a5d23', '#c9a227', '#d96a8f', '#6b7d3f', '#8a9db5', '#b5651d'];
+
+        // Revenue line
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(revLabels),
+                datasets: [{
+                    label: 'Revenue (S$)',
+                    data: @Html.Raw(revValues),
+                    borderColor: green,
+                    backgroundColor: 'rgba(74,93,35,0.12)',
+                    fill: true, tension: 0.35, pointRadius: 3
+                }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+
+        // Orders by status doughnut
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: @Html.Raw(statusLabels),
+                datasets: [{ data: @Html.Raw(statusValues), backgroundColor: palette }]
+            },
+            options: { plugins: { legend: { position: 'bottom' } } }
+        });
+
+        // Revenue by category bar
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(catLabels),
+                datasets: [{ label: 'Revenue (S$)', data: @Html.Raw(catValues), backgroundColor: gold }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+}
