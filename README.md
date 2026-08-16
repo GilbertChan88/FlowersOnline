@@ -19,9 +19,9 @@ A gift & flower shop portal built with **ASP.NET Core 8** (Razor Pages storefron
 - Real product photography (curated [Unsplash](https://unsplash.com/license) images, free for commercial use)
 
 **Admin portal (`/Admin`)** — password-protected back office
-- **Analytics dashboard**: KPI cards (revenue, orders, average order value, products, customers, units sold, low-stock) plus interactive charts (revenue trend, orders by status, revenue by category, top products) and a recent-orders feed
-- **Catalog management**: create, edit and delete products (category, pricing, sale price, stock, rating, occasions, image URL with live preview)
-- **Order management**: browse orders, filter by status, and update fulfilment status
+- **Analytics dashboard**: KPI cards (revenue, orders, average order value, products, customers, units sold, low-stock) plus interactive charts (revenue trend, orders by status, revenue by category, top products) and a recent-orders feed — with **date-range filtering** (custom from/to or 7/30/90-day presets)
+- **Catalog management**: create, edit and delete products (category, pricing, sale price, stock, rating, occasions); set the image by **uploading a file** or pasting a URL, both with a live preview
+- **Order management**: browse orders, filter by status **and date range**, update fulfilment status, and **export the filtered list to CSV**
 
 **Web API (`/api`)** — documented with Swagger at `/swagger` (Development)
 | Method | Route | Description |
@@ -34,7 +34,7 @@ A gift & flower shop portal built with **ASP.NET Core 8** (Razor Pages storefron
 | GET | `/api/cart` · POST `/api/cart/add` · `/api/cart/update` · `/api/cart/remove/{id}` · `/api/cart/clear` | Session cart |
 | POST | `/api/orders` | Create an order |
 | GET | `/api/orders/{orderNumber}` | Retrieve an order |
-| GET | `/api/analytics` | Aggregated store metrics (`revenueDays` optional) |
+| GET | `/api/analytics` | Aggregated store metrics (`from`/`to` dates or `days` optional) |
 
 **Seed data** — on first run the database is created and populated with **10 categories**, **10 occasions**, **40+ products** across every collection, reviews for the best sellers, and **~55 sample orders** spread over the last 30 days so the analytics dashboard has data immediately.
 
@@ -102,7 +102,9 @@ The portal provides the analytics dashboard, product catalog CRUD, and order sta
 
 ## 🖼️ Product images
 
-Product photos are curated [Unsplash](https://unsplash.com/license) images (free for commercial use, no attribution required), selected automatically from the product name/keywords. You can override any product's image from the admin **Edit product** screen — paste any image URL and a live preview updates instantly. Leaving the image blank auto-picks a matching stock photo.
+Product photos are curated [Unsplash](https://unsplash.com/license) images (free for commercial use, no attribution required), selected automatically from the product name/keywords. From the admin **Edit product** screen you can override any product's image by **uploading a file** (JPG/PNG/WEBP/GIF, max 5 MB — saved to `wwwroot/uploads/products/`) or by pasting an **image URL**; both show a live preview. Leaving both blank auto-picks a matching stock photo.
+
+> On platforms with an ephemeral filesystem (Heroku, Azure App Service without persistent storage) uploaded files are lost on restart. For durable uploads, mount persistent storage or switch to blob storage (e.g. Azure Blob Storage / S3).
 
 ---
 

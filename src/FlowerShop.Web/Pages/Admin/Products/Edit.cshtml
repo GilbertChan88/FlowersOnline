@@ -8,7 +8,7 @@
     <div><p><a asp-page="Index" style="color:#7a856a;text-decoration:none;">← Back to products</a></p></div>
 </div>
 
-<form method="post" class="admin-form">
+<form method="post" class="admin-form" enctype="multipart/form-data">
     <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
     <input type="hidden" asp-for="Input.Id" />
 
@@ -50,9 +50,16 @@
     </div>
 
     <div class="field">
-        <label asp-for="Input.ImageUrl">Image URL</label>
+        <label asp-for="ImageFile">Upload image</label>
+        <input asp-for="ImageFile" type="file" accept="image/*" id="imgFile" />
+        <span class="hint">Upload a JPG, PNG, WEBP or GIF (max 5 MB). An uploaded file takes priority over the URL below.</span>
+        <span asp-validation-for="ImageFile" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="Input.ImageUrl">…or image URL</label>
         <input asp-for="Input.ImageUrl" type="url" placeholder="https://…  (leave blank to auto-pick a photo)" id="imgUrl" />
-        <span class="hint">Paste any image URL. Leave blank and we'll choose a matching stock photo based on the name.</span>
+        <span class="hint">Paste any image URL. Leave both blank and we'll choose a matching stock photo based on the name.</span>
         @if (!string.IsNullOrEmpty(Model.Input.ImageUrl))
         {
             <img src="@Model.Input.ImageUrl" class="admin-img-preview" id="imgPreview" alt="preview" />
@@ -111,13 +118,24 @@
 
 @section Scripts {
     <script>
-        // Live image preview
+        // Live image preview from URL
         const urlInput = document.getElementById('imgUrl');
         const preview = document.getElementById('imgPreview');
         if (urlInput) {
             urlInput.addEventListener('input', function () {
                 if (this.value) { preview.src = this.value; preview.style.display = 'block'; }
                 else { preview.style.display = 'none'; }
+            });
+        }
+        // Live image preview from a chosen file
+        const fileInput = document.getElementById('imgFile');
+        if (fileInput) {
+            fileInput.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                if (file) {
+                    preview.src = URL.createObjectURL(file);
+                    preview.style.display = 'block';
+                }
             });
         }
     </script>

@@ -13,7 +13,39 @@
     var catValues = System.Text.Json.JsonSerializer.Serialize(s.RevenueByCategory.Select(x => x.Value));
 
     string StatusClass(string st) => "status-" + st.Replace(" ", "").ToLowerInvariant();
+
+    var fromStr = Model.From?.ToString("yyyy-MM-dd");
+    var toStr = Model.To?.ToString("yyyy-MM-dd");
+    var today = DateTime.UtcNow.Date;
+    // A preset is "active" when the current range matches last-N-days ending today.
+    bool Preset(int days) => Model.To?.Date == today && Model.From?.Date == today.AddDays(-(days - 1));
 }
+
+<!-- Date-range filter -->
+<div class="range-bar">
+    <form method="get" class="range-form">
+        <div class="range-field">
+            <label>From</label>
+            <input type="date" name="From" value="@fromStr" max="@toStr" />
+        </div>
+        <div class="range-field">
+            <label>To</label>
+            <input type="date" name="To" value="@toStr" max="@today.ToString("yyyy-MM-dd")" />
+        </div>
+        <button type="submit" class="admin-btn admin-btn-sm">Apply</button>
+    </form>
+    <div class="range-presets">
+        <a asp-page="/Admin/Index" asp-route-From="@today.AddDays(-6).ToString("yyyy-MM-dd")" asp-route-To="@today.ToString("yyyy-MM-dd")"
+           class="range-chip @(Preset(7) ? "active" : "")">7 days</a>
+        <a asp-page="/Admin/Index" asp-route-From="@today.AddDays(-29).ToString("yyyy-MM-dd")" asp-route-To="@today.ToString("yyyy-MM-dd")"
+           class="range-chip @(Preset(30) ? "active" : "")">30 days</a>
+        <a asp-page="/Admin/Index" asp-route-From="@today.AddDays(-89).ToString("yyyy-MM-dd")" asp-route-To="@today.ToString("yyyy-MM-dd")"
+           class="range-chip @(Preset(90) ? "active" : "")">90 days</a>
+    </div>
+    <div class="range-caption">
+        Showing <strong>@s.FromDate.ToString("d MMM yyyy")</strong> – <strong>@s.ToDate.ToString("d MMM yyyy")</strong>
+    </div>
+</div>
 
 <!-- KPI cards -->
 <div class="kpi-grid">
@@ -46,7 +78,7 @@
 <!-- Revenue trend + status doughnut -->
 <div class="panel-grid">
     <div class="panel">
-        <h3>Revenue — last 14 days</h3>
+        <h3>Revenue trend</h3>
         <canvas id="revenueChart"></canvas>
     </div>
     <div class="panel">

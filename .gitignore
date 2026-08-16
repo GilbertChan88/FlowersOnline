@@ -20,6 +20,10 @@ publish/
 *.db-shm
 *.db-wal
 
+# ---- User-uploaded product images ----
+wwwroot/uploads/
+src/FlowerShop.Web/wwwroot/uploads/
+
 # ---- OS files ----
 .DS_Store
 Thumbs.db

@@ -5,21 +5,37 @@
     ViewData["Title"] = "Orders";
     string StatusClass(OrderStatus st) => "status-" + st.ToString().ToLowerInvariant();
     var statuses = Enum.GetValues<OrderStatus>();
+    var fromStr = Model.From?.ToString("yyyy-MM-dd");
+    var toStr = Model.To?.ToString("yyyy-MM-dd");
+    // Route values used to carry the active filter onto the Export link.
+    var exportRoute = new Dictionary<string, string?>
+    {
+        ["handler"] = "Export",
+        ["status"] = Model.Status?.ToString(),
+        ["from"] = fromStr,
+        ["to"] = toStr,
+    };
 }
 
 <div class="admin-page-head">
     <div><p>Showing @Model.Orders.Count order@(Model.Orders.Count == 1 ? "" : "s")</p></div>
-    <form method="get" style="display:flex;gap:8px;align-items:center;">
-        <label style="font-size:13px;color:#7a856a;">Filter:</label>
-        <select name="status" onchange="this.form.submit()"
-                style="padding:8px 12px;border:1px solid var(--admin-line);border-radius:8px;font-family:inherit;">
-            <option value="">All statuses</option>
-            @foreach (var st in statuses)
-            {
-                <option value="@st" selected="@(Model.Status == st)">@st</option>
-            }
-        </select>
-    </form>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+        <form method="get" class="order-filter">
+            <select name="status" style="padding:8px 12px;border:1px solid var(--admin-line);border-radius:8px;font-family:inherit;">
+                <option value="">All statuses</option>
+                @foreach (var st in statuses)
+                {
+                    <option value="@st" selected="@(Model.Status == st)">@st</option>
+                }
+            </select>
+            <input type="date" name="from" value="@fromStr" title="From date"
+                   style="padding:8px 10px;border:1px solid var(--admin-line);border-radius:8px;font-family:inherit;" />
+            <input type="date" name="to" value="@toStr" title="To date"
+                   style="padding:8px 10px;border:1px solid var(--admin-line);border-radius:8px;font-family:inherit;" />
+            <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm">Filter</button>
+        </form>
+        <a asp-page="Index" asp-all-route-data="exportRoute" class="admin-btn admin-btn-sm">⬇ Export CSV</a>
+    </div>
 </div>
 
 <div class="panel" style="padding:8px 4px;">

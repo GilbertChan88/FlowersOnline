@@ -9,11 +9,22 @@ namespace FlowerShop.Web.Pages.Admin.Products;
 
 public class EditModel : AdminPageModel
 {
+    private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
+    private const long MaxUploadBytes = 5 * 1024 * 1024; // 5 MB
+
     private readonly AppDbContext _db;
-    public EditModel(AppDbContext db) => _db = db;
+    private readonly IWebHostEnvironment _env;
+    public EditModel(AppDbContext db, IWebHostEnvironment env)
+    {
+        _db = db;
+        _env = env;
+    }
 
     [BindProperty] public ProductInput Input { get; set; } = new();
     [BindProperty] public int[] SelectedOccasions { get; set; } = Array.Empty<int>();
+
+    /// <summary>Optional uploaded image; when present it overrides the URL field.</summary>
+    [BindProperty] public IFormFile? ImageFile { get; set; }
 
     public SelectList Categories { get; private set; } = default!;
     public List<Occasion> AllOccasions { get; private set; } = new();
@@ -89,6 +100,16 @@ public class EditModel : AdminPageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
+        // Validate an uploaded file (if any) before checking the rest of the form.
+        if (ImageFile is not null && ImageFile.Length > 0)
+        {
+            var ext = Path.GetExtension(ImageFile.FileName).ToLowerInvariant();
+            if (!AllowedExtensions.Contains(ext))
+                ModelState.AddModelError(nameof(ImageFile), "Only JPG, PNG, WEBP or GIF images are allowed.");
+            if (ImageFile.Length > MaxUploadBytes)
+                ModelState.AddModelError(nameof(ImageFile), "The image must be 5 MB or smaller.");
+        }
+
         if (!ModelState.IsValid)
         {
             await LoadListsAsync();
@@ -107,6 +128,11 @@ public class EditModel : AdminPageModel
         var slugTaken = await _db.Products.AnyAsync(p => p.Slug == slug && p.Id != Input.Id);
         if (slugTaken) slug = $"{slug}-{Guid.NewGuid().ToString()[..4]}";
 
+        // Resolve the image: uploaded file wins, then the URL field, then an
+        // auto-picked stock photo based on the product name.
+        var resolvedImage = await SaveUploadAsync()
+            ?? (string.IsNullOrWhiteSpace(Input.ImageUrl) ? DbSeeder.ImageFor(Input.Name) : Input.ImageUrl);
+
         if (Input.Id == 0)
         {
             var product = new Product
@@ -117,8 +143,7 @@ public class EditModel : AdminPageModel
                 Price = Input.Price,
                 OldPrice = Input.OldPrice,
                 CategoryId = Input.CategoryId,
-                ImageUrl = string.IsNullOrWhiteSpace(Input.ImageUrl)
-                    ? DbSeeder.ImageFor(Input.Name) : Input.ImageUrl,
+                ImageUrl = resolvedImage,
                 Collection = Input.Collection,
                 Rating = Input.Rating,
                 ReviewCount = Input.ReviewCount,
@@ -146,8 +171,7 @@ public class EditModel : AdminPageModel
             product.Price = Input.Price;
             product.OldPrice = Input.OldPrice;
             product.CategoryId = Input.CategoryId;
-            product.ImageUrl = string.IsNullOrWhiteSpace(Input.ImageUrl)
-                ? DbSeeder.ImageFor(Input.Name) : Input.ImageUrl;
+            product.ImageUrl = resolvedImage;
             product.Collection = Input.Collection;
             product.Rating = Input.Rating;
             product.ReviewCount = Input.ReviewCount;
@@ -165,5 +189,32 @@ public class EditModel : AdminPageModel
         }
 
         return RedirectToPage("Index");
+    }
+
+    /// <summary>
+    /// Persists an uploaded image under wwwroot/uploads/products and returns its
+    /// web path, or null when no valid file was uploaded.
+    /// </summary>
+    private async Task<string?> SaveUploadAsync()
+    {
+        if (ImageFile is null || ImageFile.Length == 0) return null;
+
+        var ext = Path.GetExtension(ImageFile.FileName).ToLowerInvariant();
+        if (!AllowedExtensions.Contains(ext)) return null;
+
+        var webRoot = _env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+        var uploadDir = Path.Combine(webRoot, "uploads", "products");
+        Directory.CreateDirectory(uploadDir);
+
+        var fileName = $"{Guid.NewGuid():N}{ext}";
+        var fullPath = Path.Combine(uploadDir, fileName);
+
+        await using (var stream = System.IO.File.Create(fullPath))
+        {
+            await ImageFile.CopyToAsync(stream);
+        }
+
+        // Web-accessible path (served by UseStaticFiles).
+        return $"/uploads/products/{fileName}";
     }
 }
