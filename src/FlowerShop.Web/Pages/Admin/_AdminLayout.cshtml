@@ -1,0 +1,55 @@
+@{
+    var path = Context.Request.Path.Value?.ToLowerInvariant() ?? "";
+    bool IsActive(string seg) => path.StartsWith(seg);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · FlowersOnline Admin</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="admin-body">
+    <aside class="admin-sidebar">
+        <a class="admin-brand" asp-page="/Index">
+            <span class="brand-mark">🌸</span>
+            <span>Flowers<span class="brand-accent">Online</span></span>
+        </a>
+        <div class="admin-sidebar-label">Admin</div>
+        <nav class="admin-nav">
+            <a asp-page="/Admin/Index" class="@(IsActive("/admin/index") || path == "/admin" ? "active" : "")">📊 Dashboard</a>
+            <a asp-page="/Admin/Products/Index" class="@(IsActive("/admin/products") ? "active" : "")">🌷 Products</a>
+            <a asp-page="/Admin/Orders/Index" class="@(IsActive("/admin/orders") ? "active" : "")">📦 Orders</a>
+        </nav>
+        <div class="admin-sidebar-foot">
+            <a asp-page="/Index" class="admin-foot-link">← View store</a>
+            <a asp-page="/Admin/Logout" class="admin-foot-link">Log out</a>
+        </div>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <h1 class="admin-title">@ViewData["Title"]</h1>
+            <div class="admin-topbar-right">
+                <a href="/swagger" target="_blank" class="admin-chip">API docs</a>
+                <span class="admin-chip admin-chip-user">👤 Administrator</span>
+            </div>
+        </header>
+        <main class="admin-content">
+            @if (TempData["Flash"] is string flash)
+            {
+                <div class="admin-flash">@flash</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Heroku container deployment manifest.
+# Deploy with:
+#   heroku stack:set container -a <your-app>
+#   git push heroku main
+build:
+  docker:
+    web: Dockerfile
+run:
+  web: sh -c 'ASPNETCORE_URLS=http://+:$PORT dotnet FlowerShop.Web.dll'

@@ -1,0 +1,106 @@
+@page "/product/{slug}"
+@model FlowerShop.Web.Pages.Products.DetailsModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+    var p = Model.Product;
+}
+
+<div class="container">
+    <nav class="breadcrumb-nav">
+        <a asp-page="/Index">Home</a> <span>›</span>
+        <a asp-page="/Products/Index" asp-route-category="@p.Category?.Slug">@p.Category?.Name</a>
+        <span>›</span> <span>@p.Name</span>
+    </nav>
+</div>
+
+<div class="container product-detail">
+    <div class="detail-media">
+        <img src="@p.ImageUrl" alt="@p.Name" />
+        <div class="detail-badges">
+            @if (p.SameDayDelivery) { <span class="badge-delivery">⏱ Same-day delivery</span> }
+            @if (p.IsNew) { <span class="badge-new">NEW</span> }
+            @if (p.IsBestSeller) { <span class="badge-best">★ Best Seller</span> }
+        </div>
+    </div>
+
+    <div class="detail-info">
+        <h1>@p.Name</h1>
+        <div class="detail-rating">
+            <span class="rating-pill">@p.Rating.ToString("0.0") ★</span>
+            <span class="detail-reviews">@p.ReviewCount reviews</span>
+        </div>
+
+        <div class="detail-price">
+            <span class="price">S$ @p.Price.ToString("0.00")</span>
+            @if (p.IsOnSale)
+            {
+                <span class="old-price">S$ @p.OldPrice!.Value.ToString("0.00")</span>
+                <span class="badge-sale">@p.DiscountPercent% OFF</span>
+            }
+        </div>
+
+        <p class="detail-description">@p.Description</p>
+
+        <ul class="detail-facts">
+            <li>🚚 <strong>Same-day delivery</strong> available for orders before 5pm</li>
+            <li>🌿 Hand-arranged by expert florists with farm-fresh flowers</li>
+            <li>💳 Free delivery on orders above S$80</li>
+        </ul>
+
+        @if (p.Occasions.Any())
+        {
+            <div class="detail-tags">
+                <span>Perfect for:</span>
+                @foreach (var occ in p.Occasions)
+                {
+                    <a class="tag" asp-page="/Products/Index" asp-route-occasion="@occ.Slug">@occ.Name</a>
+                }
+            </div>
+        }
+
+        <div class="detail-actions">
+            <div class="qty-control">
+                <button type="button" data-qty-minus>−</button>
+                <input type="number" id="qtyInput" value="1" min="1" max="20" />
+                <button type="button" data-qty-plus>+</button>
+            </div>
+            <button class="btn-primary btn-lg" data-add-to-cart data-product-id="@p.Id" data-qty-source="#qtyInput">
+                Add to Cart
+            </button>
+            <a class="btn-outline btn-lg" asp-page="/Cart/Index">Go to Cart</a>
+        </div>
+    </div>
+</div>
+
+@if (p.Reviews.Any())
+{
+    <div class="container reviews-section">
+        <h3>Customer Reviews</h3>
+        <div class="reviews-grid">
+            @foreach (var r in p.Reviews.OrderByDescending(r => r.CreatedAt).Take(6))
+            {
+                <div class="review-card">
+                    <div class="review-head">
+                        <strong>@r.Author</strong>
+                        <span class="rating-pill">@r.Rating ★</span>
+                    </div>
+                    <p>@r.Comment</p>
+                    <span class="review-date">@r.CreatedAt.ToString("d MMM yyyy")</span>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@if (Model.Related.Count > 0)
+{
+    <section class="container product-section">
+        <div class="section-head"><h3>You may also like</h3></div>
+        <div class="product-grid">
+            @foreach (var product in Model.Related)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    </section>
+}

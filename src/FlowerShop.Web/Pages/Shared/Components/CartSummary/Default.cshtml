@@ -1,0 +1,7 @@
+@model FlowerShop.Web.Models.Cart
+
+<a asp-page="/Cart/Index" class="header-action cart-link" title="Cart">
+    <span class="header-action-icon">🛒</span>
+    <span class="header-action-label">Cart</span>
+    <span class="cart-badge" data-cart-count style="@(Model.TotalQuantity == 0 ? "display:none" : "")">@Model.TotalQuantity</span>
+</a>

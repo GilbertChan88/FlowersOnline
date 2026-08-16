@@ -1,0 +1,20 @@
+@page
+@model FlowerShop.Web.Pages.Checkout.CancelledModel
+@{
+    ViewData["Title"] = "Payment cancelled";
+}
+
+<div class="container confirmation">
+    <div class="confirmation-card">
+        <div class="confirmation-icon">🛒</div>
+        <h1>Payment cancelled</h1>
+        <p class="confirmation-lead">
+            No payment was taken@(Model.Order is not null ? $" for order {Model.Order.OrderNumber}" : "").
+            Your items are still waiting for you.
+        </p>
+        <div style="display:flex; gap:12px; justify-content:center; margin-top:22px;">
+            <a class="btn-primary btn-lg" asp-page="/Cart/Index">Return to cart</a>
+            <a class="btn-outline btn-lg" asp-page="/Products/Index">Keep shopping</a>
+        </div>
+    </div>
+</div>

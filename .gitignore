@@ -1,0 +1,29 @@
+# ---- .NET ----
+bin/
+obj/
+out/
+[Bb]in/
+[Oo]bj/
+*.user
+*.userosscache
+*.suo
+.vs/
+.vscode/
+
+# ---- Build artifacts ----
+publish/
+*.dll
+*.pdb
+
+# ---- Local database (SQLite) ----
+*.db
+*.db-shm
+*.db-wal
+
+# ---- User-uploaded product images ----
+wwwroot/uploads/
+src/FlowerShop.Web/wwwroot/uploads/
+
+# ---- OS files ----
+.DS_Store
+Thumbs.db

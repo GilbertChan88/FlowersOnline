@@ -1,0 +1,76 @@
+@page
+@model FlowerShop.Web.Pages.Admin.Products.IndexModel
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="admin-page-head">
+    <div>
+        <p>@Model.Products.Count product@(Model.Products.Count == 1 ? "" : "s") in the catalog</p>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+        <form method="get" style="display:flex; gap:8px;">
+            <input type="text" name="q" value="@Model.Q" placeholder="Search products…"
+                   style="padding:8px 12px;border:1px solid var(--admin-line);border-radius:8px;font-family:inherit;" />
+            <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm">Search</button>
+        </form>
+        <a asp-page="Edit" class="admin-btn">＋ Add product</a>
+    </div>
+</div>
+
+<div class="panel" style="padding:8px 4px;">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Rating</th>
+                <th>Tags</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var p in Model.Products)
+        {
+            <tr>
+                <td><img class="prod-thumb" src="@p.ImageUrl" alt="@p.Name" loading="lazy" /></td>
+                <td>
+                    <strong>@p.Name</strong>
+                    @if (!string.IsNullOrEmpty(p.Collection))
+                    {
+                        <div style="font-size:12px;color:#8a9375;">@p.Collection</div>
+                    }
+                </td>
+                <td>@p.Category?.Name</td>
+                <td>S$ @p.Price.ToString("0.00")</td>
+                <td>
+                    <span style="@(p.StockQuantity < 20 ? "color:#c0392b;font-weight:600;" : "")">@p.StockQuantity</span>
+                </td>
+                <td>@p.Rating.ToString("0.0") ★</td>
+                <td>
+                    @if (p.IsBestSeller) { <span class="status status-delivered">Best</span> }
+                    @if (p.IsNew) { <span class="status status-confirmed">New</span> }
+                    @if (p.IsOnSale) { <span class="status status-cancelled">Sale</span> }
+                </td>
+                <td>
+                    <div class="cell-actions">
+                        <a asp-page="Edit" asp-route-id="@p.Id" class="admin-btn admin-btn-outline admin-btn-sm">Edit</a>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@p.Id"
+                              onsubmit="return confirm('Delete this product? This cannot be undone.');">
+                            <input type="hidden" name="q" value="@Model.Q" />
+                            <button type="submit" class="admin-btn admin-btn-danger admin-btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (Model.Products.Count == 0)
+    {
+        <p style="text-align:center;padding:30px;color:#8a9375;">No products found.</p>
+    }
+</div>
