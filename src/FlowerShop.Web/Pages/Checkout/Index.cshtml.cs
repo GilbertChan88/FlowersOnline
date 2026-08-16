@@ -12,14 +12,19 @@ public class IndexModel : PageModel
 {
     private readonly ICartService _cart;
     private readonly AppDbContext _db;
+    private readonly IPaymentService _payments;
 
-    public IndexModel(ICartService cart, AppDbContext db)
+    public IndexModel(ICartService cart, AppDbContext db, IPaymentService payments)
     {
         _cart = cart;
         _db = db;
+        _payments = payments;
     }
 
     public Models.Cart Cart { get; private set; } = new();
+
+    /// <summary>Whether card payment via Stripe is available.</summary>
+    public bool PaymentEnabled => _payments.IsEnabled;
 
     [BindProperty] public CheckoutInput Input { get; set; } = new();
 
@@ -66,7 +71,6 @@ public class IndexModel : PageModel
             Subtotal = Cart.Subtotal,
             DeliveryFee = Cart.DeliveryFee,
             Total = Cart.Total,
-            Status = OrderStatus.Confirmed
         };
 
         foreach (var item in Cart.Items)
@@ -81,9 +85,43 @@ public class IndexModel : PageModel
             });
         }
 
+        if (_payments.IsEnabled)
+        {
+            // Persist as pending, then hand off to Stripe's hosted checkout.
+            order.Status = OrderStatus.Pending;
+            order.PaymentStatus = PaymentStatus.Unpaid;
+            _db.Orders.Add(order);
+            await _db.SaveChangesAsync();
+
+            var baseUrl = $"{Request.Scheme}://{Request.Host}";
+            var successUrl = $"{baseUrl}/Checkout/Success?orderNumber={order.OrderNumber}&session_id={{CHECKOUT_SESSION_ID}}";
+            var cancelUrl = $"{baseUrl}/Checkout/Cancelled?orderNumber={order.OrderNumber}";
+
+            try
+            {
+                var checkoutUrl = await _payments.CreateCheckoutUrlAsync(order, successUrl, cancelUrl);
+                await _db.SaveChangesAsync(); // save the Stripe session id set on the order
+
+                // Cart is cleared only after successful payment (see Success page).
+                return Redirect(checkoutUrl);
+            }
+            catch (Exception)
+            {
+                // Roll back the pending order so we don't leave clutter, and let
+                // the customer try again.
+                _db.Orders.Remove(order);
+                await _db.SaveChangesAsync();
+                ModelState.AddModelError(string.Empty,
+                    "We couldn't reach the payment provider. Please try again in a moment.");
+                return Page();
+            }
+        }
+
+        // No Stripe configured: treat as a paid demo order.
+        order.Status = OrderStatus.Confirmed;
+        order.PaymentStatus = PaymentStatus.Paid;
         _db.Orders.Add(order);
         await _db.SaveChangesAsync();
-
         _cart.Clear();
 
         return RedirectToPage("/Checkout/Confirmation", new { orderNumber = order.OrderNumber });

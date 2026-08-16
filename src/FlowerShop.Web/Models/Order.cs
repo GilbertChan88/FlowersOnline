@@ -12,6 +12,13 @@ public enum OrderStatus
     Cancelled = 4
 }
 
+public enum PaymentStatus
+{
+    Unpaid = 0,
+    Paid = 1,
+    Refunded = 2
+}
+
 /// <summary>A placed order together with its delivery details and line items.</summary>
 public class Order
 {
@@ -57,6 +64,17 @@ public class Order
     public decimal Total { get; set; }
 
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
+
+    // --- Payment (Stripe) ---
+    public PaymentStatus PaymentStatus { get; set; } = PaymentStatus.Unpaid;
+
+    /// <summary>Stripe Checkout Session id associated with this order.</summary>
+    [MaxLength(120)]
+    public string? StripeSessionId { get; set; }
+
+    /// <summary>Stripe PaymentIntent id captured once payment completes.</summary>
+    [MaxLength(120)]
+    public string? PaymentIntentId { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

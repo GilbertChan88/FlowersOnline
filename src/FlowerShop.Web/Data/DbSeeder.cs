@@ -255,6 +255,10 @@ public static class DbSeeder
                 DeliveryDate = createdAt.Date.AddDays(random.Next(1, 4)),
                 GiftMessage = giftNotes[random.Next(giftNotes.Length)],
                 Status = status,
+                // Cancelled orders were never paid / were refunded; the rest are paid.
+                PaymentStatus = status == OrderStatus.Cancelled
+                    ? PaymentStatus.Unpaid
+                    : PaymentStatus.Paid,
                 CreatedAt = createdAt,
             };
 

@@ -14,7 +14,7 @@ A gift & flower shop portal built with **ASP.NET Core 8** (Razor Pages storefron
 - Product listing with sidebar filters (occasion, price), sorting, and pagination
 - Product detail page with rating, reviews, related products, and a quantity stepper
 - Session-based shopping cart with AJAX "add to cart" and a live header badge
-- Checkout with delivery + purchaser details, validation, and an order confirmation page
+- Checkout with delivery + purchaser details and validation, **Stripe card payments** (with a no-payment demo fallback), and an order confirmation page
 - Fully responsive layout
 - Real product photography (curated [Unsplash](https://unsplash.com/license) images, free for commercial use)
 
@@ -105,6 +105,31 @@ The portal provides the analytics dashboard, product catalog CRUD, and order sta
 Product photos are curated [Unsplash](https://unsplash.com/license) images (free for commercial use, no attribution required), selected automatically from the product name/keywords. From the admin **Edit product** screen you can override any product's image by **uploading a file** (JPG/PNG/WEBP/GIF, max 5 MB — saved to `wwwroot/uploads/products/`) or by pasting an **image URL**; both show a live preview. Leaving both blank auto-picks a matching stock photo.
 
 > On platforms with an ephemeral filesystem (Heroku, Azure App Service without persistent storage) uploaded files are lost on restart. For durable uploads, mount persistent storage or switch to blob storage (e.g. Azure Blob Storage / S3).
+
+---
+
+## 💳 Payments (Stripe)
+
+Checkout uses **[Stripe Checkout](https://stripe.com/docs/payments/checkout)** (Stripe-hosted payment page). Payments are **optional**: with no keys configured the checkout falls back to a no-payment demo confirmation, so the app runs out of the box.
+
+**Enable card payments** by supplying your Stripe keys (from the [Stripe Dashboard](https://dashboard.stripe.com/test/apikeys)) via configuration or environment variables:
+
+```bash
+export Stripe__SecretKey="sk_test_..."
+export Stripe__PublishableKey="pk_test_..."
+export Stripe__WebhookSecret="whsec_..."   # optional but recommended
+```
+
+Flow when enabled:
+1. The customer submits the checkout form → a **pending** order is created.
+2. They're redirected to Stripe's hosted payment page (SGD line items built from the cart + delivery fee).
+3. On success Stripe returns to `/Checkout/Success`, which **verifies** the session was paid before confirming the order; on cancel they land on `/Checkout/Cancelled` (the pending order is kept so they can retry).
+4. A webhook at **`POST /api/stripe/webhook`** (event `checkout.session.completed`) is the authoritative confirmation. Register it in Stripe and set `Stripe:WebhookSecret`. Test locally with the [Stripe CLI](https://stripe.com/docs/stripe-cli):
+   ```bash
+   stripe listen --forward-to localhost:5212/api/stripe/webhook
+   ```
+
+Use Stripe's test card `4242 4242 4242 4242`, any future expiry and any CVC. Payment status (Unpaid / Paid / Refunded) is shown on the order confirmation and throughout the admin Orders page and CSV export.
 
 ---
 

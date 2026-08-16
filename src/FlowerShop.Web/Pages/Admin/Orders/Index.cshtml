@@ -48,6 +48,7 @@
                 <th>Date</th>
                 <th>Items</th>
                 <th>Total</th>
+                <th>Payment</th>
                 <th>Status</th>
                 <th>Update</th>
             </tr>
@@ -65,6 +66,7 @@
                 <td>@o.CreatedAt.ToString("d MMM yyyy")</td>
                 <td>@o.Items.Sum(i => i.Quantity)</td>
                 <td>S$ @o.Total.ToString("0.00")</td>
+                <td><span class="pay pay-@o.PaymentStatus.ToString().ToLowerInvariant()">@o.PaymentStatus</span></td>
                 <td><span class="status @StatusClass(o.Status)">@o.Status</span></td>
                 <td>
                     <form method="post" asp-page-handler="UpdateStatus" style="display:flex;gap:6px;">

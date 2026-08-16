@@ -61,7 +61,7 @@ public class IndexModel : AdminPageModel
         var sb = new StringBuilder();
         sb.AppendLine(string.Join(",", new[]
         {
-            "Order Number", "Status", "Created (UTC)", "Delivery Date",
+            "Order Number", "Status", "Payment", "Created (UTC)", "Delivery Date",
             "Customer Name", "Customer Email", "Customer Phone",
             "Recipient Name", "Recipient Phone", "Delivery Address",
             "Items", "Item Count", "Subtotal", "Delivery Fee", "Total", "Gift Message"
@@ -74,6 +74,7 @@ public class IndexModel : AdminPageModel
             {
                 o.OrderNumber,
                 o.Status.ToString(),
+                o.PaymentStatus.ToString(),
                 o.CreatedAt.ToString("yyyy-MM-dd HH:mm"),
                 o.DeliveryDate.ToString("yyyy-MM-dd"),
                 o.CustomerName,

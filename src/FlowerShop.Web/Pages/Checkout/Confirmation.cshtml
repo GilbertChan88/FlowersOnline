@@ -14,6 +14,10 @@
         <div class="confirmation-ref">
             <span>Order Number</span>
             <strong>@o.OrderNumber</strong>
+            @if (o.PaymentStatus == FlowerShop.Web.Models.PaymentStatus.Paid)
+            {
+                <div style="margin-top:8px;"><span class="conf-paid">✓ Payment received</span></div>
+            }
         </div>
 
         <div class="confirmation-details">

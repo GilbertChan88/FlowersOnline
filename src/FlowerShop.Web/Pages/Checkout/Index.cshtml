@@ -87,8 +87,16 @@
         <div class="summary-row"><span>Subtotal</span><span>S$ @cart.Subtotal.ToString("0.00")</span></div>
         <div class="summary-row"><span>Delivery</span><span>@(cart.DeliveryFee == 0 ? "FREE" : $"S$ {cart.DeliveryFee:0.00}")</span></div>
         <div class="summary-row summary-total"><span>Total</span><span>S$ @cart.Total.ToString("0.00")</span></div>
-        <button type="submit" class="btn-primary btn-block btn-lg">Place Order</button>
-        <p class="summary-hint">This is a demo — no payment is taken.</p>
+        @if (Model.PaymentEnabled)
+        {
+            <button type="submit" class="btn-primary btn-block btn-lg">💳 Pay with card</button>
+            <p class="summary-hint">🔒 Secure payment powered by Stripe. You'll be redirected to complete your purchase.</p>
+        }
+        else
+        {
+            <button type="submit" class="btn-primary btn-block btn-lg">Place Order</button>
+            <p class="summary-hint">This is a demo — no payment is taken. Add Stripe keys to enable card payments.</p>
+        }
     </aside>
 </form>
 

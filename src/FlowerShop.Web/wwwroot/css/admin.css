@@ -243,3 +243,42 @@
     .admin-sidebar-foot { border-top: none; flex-direction: row; }
     .admin-form .row2 { grid-template-columns: 1fr; }
 }
+
+
+/* ---- Dashboard date-range bar ---- */
+.range-bar {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    background: var(--admin-panel);
+    border: 1px solid var(--admin-line);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.03);
+}
+.range-form { display: flex; align-items: flex-end; gap: 10px; }
+.range-field { display: flex; flex-direction: column; gap: 4px; }
+.range-field label { font-size: 11.5px; color: #7a856a; text-transform: uppercase; letter-spacing: .4px; }
+.range-field input {
+    padding: 8px 10px; border: 1px solid var(--admin-line); border-radius: 8px;
+    font-family: inherit; font-size: 13.5px; background: #fdfdfb;
+}
+.range-field input:focus { outline: none; border-color: var(--green, #4a5d23); }
+.range-presets { display: flex; gap: 8px; }
+.range-chip {
+    padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+    background: #eef1e8; color: #566043; text-decoration: none; border: 1px solid transparent;
+}
+.range-chip:hover { background: #e3e8d7; }
+.range-chip.active { background: var(--green, #4a5d23); color: #fff; }
+.range-caption { margin-left: auto; font-size: 13px; color: #7a856a; align-self: center; }
+.range-caption strong { color: var(--green-dark, #3a4a1a); }
+
+
+/* ---- Payment badges ---- */
+.pay { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.pay-paid { background: #e2f2d9; color: #3d6b1e; }
+.pay-unpaid { background: #f1eee0; color: #7a6a2e; }
+.pay-refunded { background: #fbe0e0; color: #a13030; }

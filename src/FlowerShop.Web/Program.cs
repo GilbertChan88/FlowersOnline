@@ -43,6 +43,7 @@ builder.Services.AddSession(options =>
 });
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddSingleton<IPaymentService, PaymentService>();
 
 var app = builder.Build();
 
